@@ -1,7 +1,8 @@
 
 public enum States{
-   Red,
-   Yellow,
-   Green,
-   Emergency 
+   RED,
+   YELLOW,
+   GREEN,
+   EMERGENCY_ACTIVE,
+   EMERGENCY_CLEARED
 }
