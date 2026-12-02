@@ -28,8 +28,23 @@ public class DFA {
 
     private void initializeTransitionFunction() {
         transitionFunction.put(States.RED, Map.of(
-            InputStates.LIGHTS_SWAP, States.GREEN,
-            InputStates.LIGHTS_STAY, States.RED
+            InputStates.TIMER, States.GREEN,
+            InputStates.EMERGENCY_TRIGGER, States.EMERGENCY_ACTIVE
+        ));
+        transitionFunction.put(States.GREEN, Map.of(
+            InputStates.TIMER, States.YELLOW,
+            InputStates.EMERGENCY_TRIGGER, States.EMERGENCY_ACTIVE
+        ));
+        transitionFunction.put(States.YELLOW, Map.of(
+            InputStates.TIMER, States.RED,
+            InputStates.EMERGENCY_TRIGGER, States.EMERGENCY_ACTIVE
+        ));
+        transitionFunction.put(States.EMERGENCY_ACTIVE, Map.of(
+            InputStates.EMERGENCY_CLEAR, States.RED,
+            InputStates.TIMER, States.EMERGENCY_ACTIVE
+        ));
+        transitionFunction.put(States.EMERGENCY_CLEARED, Map.of(
+            InputStates.TIMER, States.RED
         ));
     }
 

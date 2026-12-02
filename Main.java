@@ -1,66 +1,68 @@
-import java.util.Scanner;
 import java.util.Locale;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args){
         DFA dfa = new DFA();
-        Scanner scanner = new Scanner(System.in);
 
-        // Initialize the traffic light to its starting state.
-        dfa.reset();
+        try (Scanner scanner = new Scanner(System.in)) {
 
-        System.out.println("Traffic Light Controller Simulation");
-        System.out.println("-----------------------------------");
+            // Initialize the traffic light to its starting state.
+            dfa.reset();
 
-        // Continue running until the user exits.
-        while (true) {
+            System.out.println("Traffic Light Controller Simulation");
+            System.out.println("-----------------------------------");
 
-            System.out.println("\nCurrent State: " + dfa.getCurrentState());
-            System.out.println("Accepting State: " + dfa.isAcceptState());
+            // Continue running until the user exits.
+            while (true) {
 
-            System.out.println("\nAvailable Commands:");
-            System.out.println("lights_swap");
-            System.out.println("lights_stay");
-            System.out.println("emergency_trigger");
-            System.out.println("emergency_clear");
-            System.out.println("reset");
-            System.out.println("exit");
+                System.out.println("\nCurrent State: " + dfa.getCurrentState());
+                System.out.println("Accepting State: " + dfa.isAcceptState());
 
-            System.out.print("\nEnter command: ");
+                System.out.println("\nAvailable Commands:");
+                System.out.println("lights_swap");
+                System.out.println("lights_stay");
+                System.out.println("emergency_trigger");
+                System.out.println("emergency_clear");
+                System.out.println("reset");
+                System.out.println("exit");
 
-            String command = scanner.nextLine().trim().toUpperCase(Locale.ROOT);
+                System.out.print("\nEnter command: ");
 
-            // Exit the simulation.
-            if (command.equals("EXIT")) {
-                System.out.println("Simulation ended.");
-                break;
-            }
+                String command = scanner.nextLine().trim().toUpperCase(Locale.ROOT);
 
-            // Reset the traffic light to red.
-            if (command.equals("RESET")) {
-                dfa.reset();
-                System.out.println("Simulation reset.");
-                continue;
-            }
-            // Process the input using the DFA.
-            try {
-                InputStates input = InputStates.valueOf(command);
+                // Exit the simulation.
+                if (command.equals("EXIT")) {
+                    System.out.println("Simulation ended.");
+                    break;
+                }
 
-                // Store the state before the transition.
-                States previousState = dfa.getCurrentState();
-            
-                dfa.transition(input);
-            
-                // Display the transition result.
-                System.out.println("\nTransition: " + previousState
-                        + " -> " + dfa.getCurrentState());
-            
-                System.out.println("Input: " + input);
+                // Reset the traffic light to red.
+                if (command.equals("RESET")) {
+                    dfa.reset();
+                    System.out.println("Simulation reset.");
+                    continue;
+                }
+                // Process the input using the DFA.
+                try {
+                    InputStates input = InputStates.valueOf(command);
+
+                    // Store the state before the transition.
+                    States previousState = dfa.getCurrentState();
                 
-            } catch (IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
+                    dfa.transition(input);
+                
+                    // Display the transition result.
+                    System.out.println("\nTransition: " + previousState
+                            + " -> " + dfa.getCurrentState());
+                
+                    System.out.println("Input: " + input);
+                    
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Error: " + e.getMessage());
+                }
             }
+            scanner.close();
         }
-        scanner.close();
     }
 }
