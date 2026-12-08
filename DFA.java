@@ -8,6 +8,7 @@ public class DFA {
     private final Set<States> acceptStates;
 
     private States currentState;
+    private int timer = -1;
 
     public DFA() {
 
@@ -19,6 +20,7 @@ public class DFA {
         initializeTransitionFunction();
 
         startState = States.RED;
+        currentState = startState;
 
         acceptStates = new HashSet<>();
         acceptStates.add(States.GREEN);
@@ -48,7 +50,26 @@ public class DFA {
         ));
     }
 
-    public States getCurrentState() {
+    public synchronized void setTimer(int timer){
+        if (timer <= 0) {
+            throw new IllegalArgumentException("Timer must be greater than 0.");
+        }
+
+        this.timer = timer;
+    }
+
+    public synchronized void tick(){
+        if (timer == -1) return;
+
+        timer--;
+
+        if (timer == 0) {
+            transition(InputStates.TIMER);
+            timer = -1; // Reset the timer after transition
+        }
+    }
+
+    public synchronized States getCurrentState() {
         return currentState;
     }
 
