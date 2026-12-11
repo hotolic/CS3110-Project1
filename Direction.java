@@ -1,4 +1,6 @@
-public enum Direction{
-    NORTHSOUTH,
-    EASTWEST
+public enum Direction {
+    NORTH,
+    SOUTH,
+    EAST,
+    WEST
 }

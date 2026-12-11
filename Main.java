@@ -1,83 +1,110 @@
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 public class Main {
 
-    private final Map<Direction, DFA> intersections = new EnumMap<>(Direction.class);
+    public static void printHelp(){
+        System.out.println("Commands:");
+        System.out.printf("%-30s %s%n", "Help", "Displays this help message.");
+        System.out.printf("%-30s %s%n", "Status", "Displays the current status of the traffic light.");
+        System.out.printf("%-30s %s%n", "Timer", "Advances the traffic light.");
+        System.out.printf("%-30s %s%n", "Sensor <direction> <count>", "Updates the vehicles in NORTH, SOUTH, EAST, or WEST direction.");
+        System.out.printf("%-30s %s%n", "Emergency_trigger <direction>", "Activates emergency vehicle in NORTH, SOUTH, EAST, or WEST direction.");
+        System.out.printf("%-30s %s%n", "Emergency_clear", "Clears the emergency.");
+        System.out.printf("%-30s %s%n", "Reset", "Resets the traffic light controller.");
+        System.out.printf("%-30s %s%n", "Exit", "Exits the simulation.");
 
-
-
+    }
     public static void main(String[] args){
-        Main main = new Main();
-
-        DFA NS_dfa = main.intersections.get(Direction.NORTHSOUTH);
-        DFA EW_dfa = main.intersections.get(Direction.EASTWEST);
-
-        ScheduledExecutorService scheduler = (ScheduledExecutorService) Executors.newSingleThreadExecutor();
-
-        scheduler.scheduleAtFixedRate(NS_dfa::tick, 1, 1, TimeUnit.SECONDS); // Start the timer ticking every second
-        scheduler.scheduleAtFixedRate(EW_dfa::tick, 1, 1, TimeUnit.SECONDS); // Start the timer ticking every second
+       TrafficLightController trafficLightController = new TrafficLightController();
 
         try (Scanner scanner = new Scanner(System.in)) {
-
-            // Initialize the traffic light to its starting state.
-            for (DFA dfa : main.intersections.values()) {
-                dfa.reset();
-            }
 
             System.out.println("Traffic Light Controller Simulation");
             System.out.println("-----------------------------------");
 
+            printHelp();
+
+            boolean running = true;
+
             // Continue running until the user exits.
-            while (true) {
-
-                Direction currentDirection = Direction.NORTHSOUTH; // Current direction being controlled, can be changed based on user input if needed.
-                Direction oppositeDirection = currentDirection == Direction.NORTHSOUTH ? Direction.EASTWEST : Direction.NORTHSOUTH;
-                
-
-                System.out.println("\nAvailable Commands:");
-                System.out.println("1 for NORTHSOUTH direction, 2 for EASTWEST direction");
-                System.out.println("timer <seconds>"); // Command needs to be "timer <seconds>" to set the timer for the traffic light.
-                System.out.println("emergency_trigger");
-                System.out.println("emergency_clear");
-                System.out.println("reset");
-                System.out.println("exit");
+            while (running) {
 
                 System.out.print("\nEnter command: ");
 
                 String command = scanner.nextLine().trim().toUpperCase(Locale.ROOT);
-                String[] parts = command.split(" ");
 
-                
-
-                // Exit the simulation.
-                if (command.equals("EXIT")) {
-                    System.out.println("Simulation ended.");
-                    break;
+                if (command.isEmpty()) {
+                    System.out.println("No command entered. Type 'HELP' for a list of commands.");
+                    continue;
                 }
 
-                // Timer Command: Set the timer for the traffic light.
-                if (parts[0].equals("timer") && parts.length == 2) {
-                    try {
-                        int timerValue = Integer.parseInt(parts[1]);
+                String[] parts = command.split("\\s+");
 
-                        if (currentDirection == Direction.NORTHSOUTH) {
-                            NS_dfa.setTimer(timerValue);
-                        } else {
-                            EW_dfa.setTimer(timerValue);
+                switch (parts.length){
+                    case 1:
+                        switch (command) {
+                            case "HELP":
+                                printHelp();
+                                break;
+                            case "STATUS":
+                                trafficLightController.printStatus();
+                                break;
+                            case "EXIT":
+                                System.out.println("Simulation ended.");
+                                running = false;
+                                break;
+                            case "TIMER":
+                                trafficLightController.transition(InputStates.TIMER, null);
+                                trafficLightController.printStatus();
+                                break;
+                            case "EMERGENCY_CLEAR":
+                                trafficLightController.transition(InputStates.EMERGENCY_CLEAR, null);
+                                trafficLightController.printStatus();
+                                break;
+                            case "RESET":
+                                trafficLightController.reset();
+                                System.out.println("Traffic light controller has been reset.");
+                                break;
+                            default:
+                                System.out.println("Invalid command. Type 'HELP' for a list of commands.");
+                                break;
                         }
-                        
-                        System.out.println("Timer set to " + timerValue + " seconds for " + currentDirection + " direction.");
-                    } catch (NumberFormatException e) {
-                        System.out.println("Invalid timer value. Please enter a valid integer.");
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Error: " + e.getMessage());
-                    }
-                    continue; // Skip the rest of the loop and prompt for the next command.
+                        break;
+                    case 2:
+                        if (parts[0].equals("EMERGENCY_TRIGGER")) {
+                            try {
+                                Direction direction = Direction.valueOf(parts[1]);
+                                trafficLightController.transition(InputStates.EMERGENCY_TRIGGER, direction);
+                                trafficLightController.printStatus();
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("Invalid direction. Please enter NORTH, SOUTH, EAST, or WEST.");
+                            }
+                        } 
+                        else {
+                            System.out.println("Invalid command. Type 'HELP' for a list of commands.");
+                        }
+                        break;
+                    case 3:
+                        if (parts[0].equals("SENSOR")) {
+                            try {
+                                Direction direction = Direction.valueOf(parts[1]);
+                                int vehicleCount = Integer.parseInt(parts[2]);
+
+                                trafficLightController.updateSensor(direction, vehicleCount);
+                                System.out.println("Added " + vehicleCount + " vehicles in " + direction + " direction.");
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("Invalid direction or vehicle count. Please enter a valid direction and integer count.");
+                            }
+                        } 
+                        else {
+                            System.out.println("Invalid command. Type 'HELP' for a list of commands.");
+                        }
+                        break;
+                    default:
+                        System.out.println("Invalid command format. Type 'HELP' for a list of commands.");
+                }
             }
+
             scanner.close();
         }
     }
